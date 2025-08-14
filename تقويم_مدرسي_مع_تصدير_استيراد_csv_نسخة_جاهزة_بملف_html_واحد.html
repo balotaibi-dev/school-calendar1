@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>تقويم مدارس دار الذكر – قسم البنات</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      /* ألوان مأخوذة من الشعار */
+      --brand-yellow: #f8cc43;
+      --brand-green: #1ea36f;
+      --brand-blue:  #23a7d8;
+      --brand-orange:#f39b2e;
+      --brand-dark:  #2e2e2e;
+      --bg: #f7faf9;
+      --card: #ffffff;
+      --muted: #6b7280;
+      --radius: 18px;
+      --shadow: 0 10px 30px rgba(0,0,0,.07);
+    }
+
+    * { box-sizing: border-box }
+    body {
+      margin: 0;
+      background: var(--bg);
+      font-family: "Tajawal", system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      color: var(--brand-dark);
+    }
+
+    .container { max-width: 1100px; margin: 28px auto 80px; padding: 0 16px; }
+
+    /* Header */
+    header {
+      display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+    .logo { height: 68px; width: 68px; object-fit: contain; }
+    .brand {
+      display: flex; flex-direction: column; gap: 4px;
+    }
+    .brand h1 { margin: 0; font-size: 24px; font-weight: 700; }
+    .brand span { color: var(--muted); font-size: 14px; }
+
+    /* Toolbar */
+    .toolbar {
+      background: var(--card); padding: 12px; border-radius: var(--radius);
+      display: flex; gap: 8px; align-items: center; flex-wrap: wrap; box-shadow: var(--shadow);
+    }
+    .toolbar .spacer { flex: 1 }
+
+    button, .btn {
+      appearance: none; border: 0; cursor: pointer; border-radius: 14px; padding: 10px 14px; font-weight: 600;
+      color: #fff; background: var(--brand-green); box-shadow: 0 6px 16px rgba(30,163,111,.25);
+      transition: transform .05s ease, filter .2s ease, background .2s ease;
+    }
+    button:hover { filter: brightness(.98) }
+    button:active { transform: translateY(1px) }
+    .btn-blue { background: var(--brand-blue); box-shadow: 0 6px 16px rgba(35,167,216,.25); }
+    .btn-yellow { background: var(--brand-yellow); color:#232323; box-shadow: 0 6px 16px rgba(248,204,67,.25);}    
+    .btn-orange { background: var(--brand-orange); box-shadow: 0 6px 16px rgba(243,155,46,.25);} 
+    .btn-ghost { background: #eef7f4; color: var(--brand-green) }
+
+    .nav {
+      display: inline-flex; align-items: center; gap: 6px; background: #f0faf7; padding: 6px; border-radius: 14px;
+    }
+    .nav button { background: transparent; color: var(--brand-green); box-shadow: none; padding: 8px 12px; }
+    .nav .title { font-weight: 700; padding: 8px 12px; color: var(--brand-dark); }
+
+    /* Calendar */
+    .calendar {
+      margin-top: 14px; background: var(--card); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow);
+    }
+
+    .weekdays, .grid { display: grid; grid-template-columns: repeat(7, 1fr); }
+
+    .weekdays div {
+      font-weight: 700; color: var(--muted); background: #f5f8f7; padding: 12px; text-align: center;
+      border-bottom: 1px solid #eef2f1;
+    }
+
+    .day {
+      min-height: 112px; border: 1px solid #f0f3f2; padding: 10px; position: relative; background: #fff;
+      transition: background .2s ease;
+    }
+    .day:hover { background: #fcfffe }
+    .day .date { font-size: 13px; color: var(--muted); font-weight: 700; }
+    .day.today { outline: 2px solid var(--brand-blue); outline-offset: -2px; }
+    .day.outside { background: #fafafa; color: #a3a3a3; }
+
+    .event {
+      margin-top: 6px; background: linear-gradient(90deg, var(--brand-green), var(--brand-blue)); color: #fff; padding: 6px 8px;
+      border-radius: 10px; font-size: 13px; font-weight: 600; cursor: pointer; box-shadow: 0 6px 14px rgba(0,0,0,.07);
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .event.small { font-size: 12px; padding: 4px 6px }
+    .event .time { opacity: .9; font-weight: 500; }
+
+    /* Footer actions */
+    .actions { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap }
+
+    /* Dialog */
+    dialog { border: 0; border-radius: 16px; padding: 0; box-shadow: var(--shadow); width: min(520px, 96vw); }
+    dialog::backdrop { background: rgba(0,0,0,.35) }
+    .dialog-header { padding: 14px 16px; background: linear-gradient(135deg, #fdf6e3, #fff); border-bottom: 1px solid #f2f2f2; }
+    .dialog-header h3 { margin: 0; font-size: 18px }
+    .dialog-body { padding: 16px; display: grid; gap: 10px }
+    .field { display: grid; gap: 6px }
+    label { font-size: 14px; color: var(--muted); }
+    input[type="text"], input[type="time"], input[type="date"], textarea {
+      width: 100%; padding: 10px 12px; border: 1px solid #e6ecea; border-radius: 12px; font-family: inherit;
+      outline: none; transition: border .15s ease, box-shadow .15s ease; background: #fff;
+    }
+    textarea { resize: vertical; min-height: 72px }
+    input:focus, textarea:focus { border-color: var(--brand-blue); box-shadow: 0 0 0 3px rgba(35,167,216,.12) }
+    .dialog-footer { padding: 12px 16px; display: flex; gap: 8px; justify-content: space-between; align-items: center; border-top: 1px solid #f2f2f2; }
+
+    .pill {
+      display: inline-flex; align-items: center; gap: 6px; background: #f1f5f9; color: #0f172a; padding: 6px 10px; border-radius: 999px;
+      font-size: 12px;
+    }
+
+    .note { color: var(--muted); font-size: 13px }
+
+    @media (max-width: 640px){
+      .day { min-height: 96px }
+      .event { font-size: 12px }
+      .weekdays div { font-size: 12px }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <!-- ضع ملف الشعار بجانب هذا الملف وسمّه logo.png -->
+      <img class="logo" src="logo.png" alt="شعار مدارس دار الذكر">
+      <div class="brand">
+        <h1>تقويم مدارس دار الذكر – قسم البنات</h1>
+        <span>إضافة الأحداث • تصدير/استيراد CSV • حفظ محلي</span>
+      </div>
+    </header>
+
+    <div class="toolbar">
+      <div class="nav" aria-label="التنقل بين الأشهر">
+        <button id="prevMonth" title="الشهر السابق">⟨</button>
+        <div class="title" id="monthTitle">—</div>
+        <button id="nextMonth" title="الشهر التالي">⟩</button>
+      </div>
+      <button id="todayBtn" class="btn-ghost">اليوم</button>
+      <div class="spacer"></div>
+      <input id="importFile" type="file" accept=".csv" hidden>
+      <button id="importBtn" class="btn-blue">استيراد CSV</button>
+      <button id="exportBtn" class="btn-yellow">تصدير CSV</button>
+      <button id="clearBtn" class="btn-orange" title="مسح كل الأحداث من هذا الجهاز">مسح محلي</button>
+    </div>
+
+    <div class="calendar" id="calendar" role="grid" aria-label="شبكة التقويم">
+      <div class="weekdays">
+        <div>الأحد</div>
+        <div>الإثنين</div>
+        <div>الثلاثاء</div>
+        <div>الأربعاء</div>
+        <div>الخميس</div>
+        <div>الجمعة</div>
+        <div>السبت</div>
+      </div>
+      <div class="grid" id="grid"></div>
+    </div>
+
+    <div class="actions">
+      <span class="pill">💾 يتم الحفظ محليًا تلقائيًا</span>
+      <span class="pill" title="يدعم علامات الاقتباس والفواصل">📄 CSV: date,title,description,start,end,location</span>
+    </div>
+  </div>
+
+  <!-- مربع إضافة/تعديل حدث -->
+  <dialog id="eventDialog">
+    <form method="dialog" id="eventForm">
+      <div class="dialog-header">
+        <h3 id="dialogTitle">إضافة حدث</h3>
+      </div>
+      <div class="dialog-body">
+        <div class="field">
+          <label for="date">التاريخ</label>
+          <input id="date" name="date" type="date" required>
+        </div>
+        <div class="field">
+          <label for="title">العنوان</label>
+          <input id="title" name="title" type="text" placeholder="مثال: اجتماع أولياء الأمور" required>
+        </div>
+        <div class="field">
+          <label for="desc">الوصف</label>
+          <textarea id="desc" name="desc" placeholder="تفاصيل إضافية (اختياري)"></textarea>
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px">
+          <div class="field">
+            <label for="start">الوقت (من)</label>
+            <input id="start" name="start" type="time">
+          </div>
+          <div class="field">
+            <label for="end">الوقت (إلى)</label>
+            <input id="end" name="end" type="time">
+          </div>
+        </div>
+        <div class="field">
+          <label for="location">المكان</label>
+          <input id="location" name="location" type="text" placeholder="قاعة المسرح – المبنى أ">
+        </div>
+        <div class="note">انقر على أي يوم لإضافة حدث جديد. انقر على الحدث لتعديله أو حذفه.</div>
+      </div>
+      <div class="dialog-footer">
+        <div style="display:flex; gap:8px">
+          <button type="submit">حفظ</button>
+          <button type="button" id="deleteBtn" class="btn-orange" style="display:none">حذف</button>
+        </div>
+        <button type="button" id="closeDialog" class="btn-ghost">إلغاء</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script>
+    // ====== Utilities ======
+    const $ = (s, r = document) => r.querySelector(s);
+    const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+    const pad = n => String(n).padStart(2, '0');
+    const toKey = (d) => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+
+    // ====== State ======
+    let state = {
+      viewYear: new Date().getFullYear(),
+      viewMonth: new Date().getMonth(), // 0-11
+      events: /** @type {Record<string, Array<any>>} */ (loadEvents())
+    };
+
+    function saveEvents(){ localStorage.setItem('schoolCalendar.events', JSON.stringify(state.events)); }
+    function loadEvents(){ try { return JSON.parse(localStorage.getItem('schoolCalendar.events')||'{}'); } catch { return {}; } }
+    function upsertEvent(dateKey, evt, idx = null){
+      if(!state.events[dateKey]) state.events[dateKey] = [];
+      if(idx === null) state.events[dateKey].push(evt); else state.events[dateKey][idx] = evt;
+      saveEvents();
+      render();
+    }
+    function deleteEvent(dateKey, idx){ if(state.events[dateKey]){ state.events[dateKey].splice(idx,1); if(!state.events[dateKey].length) delete state.events[dateKey]; saveEvents(); render(); } }
+
+    // ====== Calendar Render ======
+    const monthTitle = $('#monthTitle');
+    const grid = $('#grid');
+
+    function render(){
+      const y = state.viewYear, m = state.viewMonth;
+      const first = new Date(y, m, 1);
+      const startDay = first.getDay(); // 0: الأحد عند ضبط RTL؟ (في JS 0=الأحد)
+      const daysInMonth = new Date(y, m+1, 0).getDate();
+
+      // نحدد من أي تاريخ نبدأ الشبكة (نعود للخلف إلى بداية الأسبوع)
+      const start = new Date(first);
+      start.setDate(first.getDate() - ((startDay + 7 - 0) % 7)); // نبدأ من الأحد
+
+      const totalCells = 42; // 6 أسابيع * 7
+      grid.innerHTML = '';
+
+      const monthNames = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+      monthTitle.textContent = `${monthNames[m]} ${y}`;
+
+      for(let i=0;i<totalCells;i++){
+        const date = new Date(start); date.setDate(start.getDate()+i);
+        const k = toKey(date);
+        const cell = document.createElement('div');
+        cell.className = 'day';
+        if(date.getMonth() !== m) cell.classList.add('outside');
+        if(k === toKey(new Date())) cell.classList.add('today');
+        cell.setAttribute('role','gridcell');
+        cell.setAttribute('aria-label', `اليوم ${k}`);
+
+        const dateEl = document.createElement('div');
+        dateEl.className = 'date';
+        dateEl.textContent = String(date.getDate());
+        cell.appendChild(dateEl);
+
+        // Events
+        const list = state.events[k] || [];
+        list.forEach((evt, idx) => {
+          const e = document.createElement('div');
+          e.className = 'event';
+          e.innerHTML = `<div>${escapeHtml(evt.title||'حدث')}</div><div class="time">${evt.start?evt.start:''}${evt.end?(' – '+evt.end):''}</div>`;
+          e.addEventListener('click', (ev)=>{ ev.stopPropagation(); openDialog(date, evt, idx); });
+          cell.appendChild(e);
+        });
+
+        cell.addEventListener('click', ()=> openDialog(date));
+        grid.appendChild(cell);
+      }
+    }
+
+    function escapeHtml(s){ return (s||'').replace(/[&<>"']/g, m=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[m])); }
+
+    // ====== Dialog (Add/Edit) ======
+    const dlg = $('#eventDialog');
+    const form = $('#eventForm');
+    const deleteBtn = $('#deleteBtn');
+    const closeDialogBtn = $('#closeDialog');
+    const dialogTitle = $('#dialogTitle');
+
+    let editing = { key: null, idx: null };
+
+    function openDialog(date, data=null, idx=null){
+      editing = { key: toKey(date), idx };
+      form.date.value = editing.key;
+      form.title.value = data?.title || '';
+      form.desc.value = data?.desc || '';
+      form.start.value = data?.start || '';
+      form.end.value = data?.end || '';
+      form.location.value = data?.location || '';
+      dialogTitle.textContent = data? 'تعديل الحدث' : 'إضافة حدث';
+      deleteBtn.style.display = data? '' : 'none';
+      dlg.showModal();
+    }
+
+    form.addEventListener('submit', (e)=>{
+      e.preventDefault();
+      const evt = {
+        title: form.title.value.trim(),
+        desc: form.desc.value.trim(),
+        start: form.start.value,
+        end: form.end.value,
+        location: form.location.value.trim()
+      };
+      if(!evt.title){ form.title.focus(); return; }
+      upsertEvent(form.date.value, evt, editing.idx);
+      dlg.close();
+    });
+
+    deleteBtn.addEventListener('click', ()=>{
+      if(confirm('هل أنت متأكد من حذف الحدث؟')){
+        deleteEvent(editing.key, editing.idx);
+        dlg.close();
+      }
+    });
+
+    closeDialogBtn.addEventListener('click', ()=> dlg.close());
+
+    // ====== Navigation ======
+    $('#prevMonth').addEventListener('click', ()=>{ changeMonth(-1); });
+    $('#nextMonth').addEventListener('click', ()=>{ changeMonth(1); });
+    $('#todayBtn').addEventListener('click', ()=>{ const d=new Date(); state.viewYear=d.getFullYear(); state.viewMonth=d.getMonth(); render(); });
+
+    function changeMonth(delta){
+      let m = state.viewMonth + delta;
+      let y = state.viewYear;
+      if(m<0){ m=11; y--; } else if(m>11){ m=0; y++; }
+      state.viewMonth = m; state.viewYear = y; render();
+    }
+
+    // ====== CSV Export/Import ======
+    function toCsvValue(s){ if(s==null) s=''; s=String(s); if(/[",\n]/.test(s)) return '"'+s.replace(/"/g,'""')+'"'; return s; }
+    function fromCsvRow(row){
+      // بسيط يدعم القيم المقتبسة والفواصل والأسطر
+      const out=[]; let i=0, cur='', q=false;
+      while(i<row.length){
+        const ch=row[i++];
+        if(q){
+          if(ch==='"'){ if(row[i]==='"'){ cur+='"'; i++; } else { q=false; } }
+          else cur+=ch;
+        } else {
+          if(ch==='"') q=true; else if(ch===','){ out.push(cur); cur=''; } else cur+=ch;
+        }
+      }
+      out.push(cur);
+      return out;
+    }
+
+    function exportCsv(){
+      const header = ['date','title','description','start','end','location'];
+      const lines = [header.join(',')];
+      Object.keys(state.events).sort().forEach(date=>{
+        state.events[date].forEach(evt=>{
+          lines.push([
+            toCsvValue(date),
+            toCsvValue(evt.title||''),
+            toCsvValue(evt.desc||''),
+            toCsvValue(evt.start||''),
+            toCsvValue(evt.end||''),
+            toCsvValue(evt.location||'')
+          ].join(','));
+        });
+      });
+      const blob = new Blob(["\uFEFF"+lines.join('\n')], {type:'text/csv;charset=utf-8;'});
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'calendar.csv';
+      a.click();
+      URL.revokeObjectURL(a.href);
+    }
+
+    function importCsv(text){
+      const rows = text.split(/\r?\n/).filter(Boolean);
+      if(!rows.length) return;
+      const header = rows.shift().toLowerCase();
+      // مرونة بأسماء الأعمدة
+      const cols = header.split(',');
+      const idx = {
+        date: cols.findIndex(c=>c.trim().startsWith('date')),
+        title: cols.findIndex(c=>c.includes('title')),
+        desc: cols.findIndex(c=>c.includes('description')||c.includes('desc')),
+        start: cols.findIndex(c=>c.includes('start')),
+        end: cols.findIndex(c=>c.includes('end')),
+        location: cols.findIndex(c=>c.includes('location')||c.includes('place')),
+      };
+      rows.forEach(r=>{
+        const parts = fromCsvRow(r);
+        const date = (parts[idx.date]||'').trim();
+        if(!date) return;
+        const evt = {
+          title: (parts[idx.title]||'').trim(),
+          desc: (parts[idx.desc]||'').trim(),
+          start: (parts[idx.start]||'').trim(),
+          end: (parts[idx.end]||'').trim(),
+          location: (parts[idx.location]||'').trim()
+        };
+        if(!state.events[date]) state.events[date] = [];
+        state.events[date].push(evt);
+      });
+      saveEvents();
+      render();
+      alert('تم الاستيراد بنجاح');
+    }
+
+    $('#exportBtn').addEventListener('click', exportCsv);
+    $('#importBtn').addEventListener('click', ()=> $('#importFile').click());
+    $('#importFile').addEventListener('change', (e)=>{
+      const file = e.target.files[0]; if(!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => importCsv(String(ev.target.result));
+      reader.readAsText(file, 'utf-8');
+      e.target.value = '';
+    });
+
+    $('#clearBtn').addEventListener('click', ()=>{
+      if(confirm('سيتم مسح جميع الأحداث المخزّنة محليًا على هذا الجهاز فقط. متابعة؟')){
+        state.events = {}; saveEvents(); render();
+      }
+    });
+
+    // ====== Init ======
+    render();
+  </script>
+</body>
+</html>
